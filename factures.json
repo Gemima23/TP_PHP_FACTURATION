@@ -1,0 +1,38 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+
+$erreur = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $identifiant = $_POST['identifiant'];
+    $password = $_POST['password'];
+
+    // On récupère les utilisateurs
+    $users = json_decode(file_get_contents(DATA_PATH . 'utilisateurs.json'), true);
+
+    foreach ($users as $u) {
+        // VERIFICATION SIMPLE : identifiant correct ET mot de passe est "admin123"
+        if ($u['identifiant'] === $identifiant && $password === "admin123") {
+            $_SESSION['user'] = $u;
+            header('Location: ../index.php'); // On va vers l'accueil
+            exit();
+        }
+    }
+    $erreur = "Identifiants incorrects !";
+}
+?>
+<!DOCTYPE html>
+<html>
+<head><title>Connexion - SGA Facturation</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+    <h2>Connexion au Système</h2>
+    <?php if($erreur) echo "<p style='color:red'>$erreur</p>"; ?>
+    <form method="POST">
+        <input type="text" name="identifiant" placeholder="Identifiant" required><br><br>
+        <input type="password" name="password" placeholder="Mot de passe" required><br><br>
+        <button type="submit">Se connecter</button>
+    </form>
+</body>
+</html>

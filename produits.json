@@ -1,0 +1,20 @@
+<?php
+require_once __DIR__ . '/../config/config.php';
+
+function est_connecte() {
+    return isset($_SESSION['user']);
+}
+
+function verifier_acces($role_requis) {
+    if (!est_connecte()) {
+        header('Location: /facturation/auth/login.php');
+        exit();
+    }
+    
+    // Hiérarchie simple pour le TP
+    $roles = ['caissier' => 1, 'manager' => 2, 'super_admin' => 3];
+    if ($roles[$_SESSION['user']['role']] < $roles[$role_requis]) {
+        die("Accès refusé : Vous n'avez pas les permissions nécessaires.");
+    }
+}
+?>
